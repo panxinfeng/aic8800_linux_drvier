@@ -316,6 +316,13 @@ static void aicwf_usb_rx_complete(struct urb *urb)
         if (aicwf_usb_rx_aggr) {
 	        rx_buff->len = urb->actual_length;
             //printk("%s rx_buff->len:%d \r\n", __func__, rx_buff->len);
+            /* Bound the aggregated-frame parser to the bytes actually received.
+             * Otherwise ->end points at the full preallocated capacity and the
+             * parser walks into stale data from a previous packet, misreading it
+             * as a frame length (pkt_len > 1600) and dropping the whole buffer
+             * - including firmware confirmations like SCANU_START_CFM, which
+             * leaves the scan state stuck and blocks association. */
+            rx_buff->end = rx_buff->data + urb->actual_length;
         }
         
         if(!aicwf_rxbuff_enqueue(usb_dev->dev, &rx_priv->rxq, rx_buff)){
