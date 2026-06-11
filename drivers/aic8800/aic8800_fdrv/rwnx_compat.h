@@ -27,6 +27,15 @@
 #error "Minimum kernel version supported is 3.10"
 #endif
 
+/* Timer / IRQ API renames (kernel 6.16+: del_timer*, from_timer, in_irq removed) */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+#define del_timer(t)            timer_delete(t)
+#define del_timer_sync(t)       timer_delete_sync(t)
+#define from_timer(var, callback_timer, timer_fieldname) \
+    timer_container_of(var, callback_timer, timer_fieldname)
+#define in_irq()                in_hardirq()
+#endif
+
 /* Generic */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0)
 #define __bf_shf(x) (__builtin_ffsll(x) - 1)
