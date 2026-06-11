@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+NAME=aic8800
+VERSION=6.4.3.0
+
+# Unload if currently loaded, then remove the DKMS build for all kernels.
+rmmod aic8800_fdrv 2>/dev/null || true
+rmmod aic_load_fw 2>/dev/null || true
+
+if dkms status -m "$NAME" -v "$VERSION" 2>/dev/null | grep -q "$NAME"; then
+    dkms remove -m "$NAME" -v "$VERSION" --all || true
+fi
+
+exit 0

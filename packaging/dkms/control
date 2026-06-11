@@ -1,0 +1,14 @@
+Package: aic8800-dkms
+Version: 6.4.3.0
+Section: kernel
+Priority: optional
+Architecture: all
+Depends: dkms (>= 2.1.0.0), make, gcc
+Recommends: linux-headers-generic
+Maintainer: panxinfeng <panxinfeng@gmail.com>
+Description: AIC8800 USB Wi-Fi driver (DKMS), ported to Linux 7.0
+ DKMS source package for the AICSemi AIC8800 (USB VID a69c) Wi-Fi adapter.
+ The module is rebuilt automatically against whatever kernel is installed,
+ so it survives kernel upgrades and works across machines. Includes the
+ device firmware and the USB mode-switch udev rule, and auto-loads on plug
+ via the kernel module alias table.

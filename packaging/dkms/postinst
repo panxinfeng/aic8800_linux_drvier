@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+NAME=aic8800
+VERSION=6.4.3.0
+
+# Clean up any stale registration, then add/build/install for the running kernel.
+if dkms status -m "$NAME" -v "$VERSION" 2>/dev/null | grep -q "$NAME"; then
+    dkms remove -m "$NAME" -v "$VERSION" --all >/dev/null 2>&1 || true
+fi
+
+dkms add -m "$NAME" -v "$VERSION" || true
+dkms build -m "$NAME" -v "$VERSION"
+dkms install -m "$NAME" -v "$VERSION" --force
+
+# Refresh module dependency and udev databases so auto-load works immediately.
+depmod -a || true
+udevadm control --reload-rules || true
+udevadm trigger || true
+
+echo "aic8800-dkms installed. Plug in the adapter (or reboot) to start using it."
+exit 0
